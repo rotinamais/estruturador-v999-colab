@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estruturador de Prompts v9.9.9 • Quadrinhos, Tradutor & Colab</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#162238" />
+  <style>
+    :root {
+      --bg-base: #162238;
+      --bg-card: rgba(30, 45, 72, 0.9);
+      --bg-input: rgba(15, 25, 45, 0.88);
+      --border: rgba(148, 179, 219, 0.24);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px 14px 48px;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(180deg, rgba(22, 34, 56, 0.62) 0%, rgba(22, 34, 56, 0.8) 100%),
+        url('bg-doodle.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 14px; padding: 4px 0; }
+    header h1 { font-size: 1.4rem; margin: 0 0 4px; letter-spacing: -0.02em; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+    .subtitle { font-size: 0.85rem; color: var(--muted); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      background: rgba(15, 25, 45, 0.82);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      margin: 0;
+      padding: 10px 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 { font-size: 1.04rem; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; color: #e2e8f0; }
+    .section-box {
+      background: rgba(15, 25, 45, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 0.9rem; font-weight: 700; color: var(--accent); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+    input[type="text"], input[type="password"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    textarea.big-field { min-height: 185px; }
+    textarea.prompt-output { min-height: 210px; font-size: 0.94rem; }
+    textarea.neg-field { min-height: 125px; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.91rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      width: 100%;
+      margin-top: 10px;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: rgba(51, 75, 112, 0.92); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: rgba(65, 95, 140, 0.95); }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28); }
+    .btn-translate { background: linear-gradient(135deg, #d97706, #f59e0b); color: #0f172a; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
+    .btn-danger { background: rgba(185, 28, 28, 0.85); }
+    .btn-sm { padding: 7px 10px; font-size: 0.8rem; margin-top: 6px; width: auto; }
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .actions-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    .toggle-inline { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: #e2e8f0; cursor: pointer; }
+    .toggle-inline input { width: auto; transform: scale(1.15); }
+
+    details.tech-box {
+      margin-top: 10px;
+      background: rgba(15, 25, 45, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    details.tech-box summary {
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.tech-box summary::-webkit-details-marker { display: none; }
+    details.tech-box summary::after { content: "▸"; font-size: 0.9rem; transition: transform 0.2s ease; }
+    details.tech-box[open] summary::after { transform: rotate(90deg); }
+    details.tech-box[open] summary { border-bottom: 1px solid var(--border); background: rgba(30, 48, 78, 0.55); }
+    .tech-content { padding: 11px 12px; font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    .tech-content ul { margin: 6px 0 0; padding-left: 18px; }
+    .tech-content li { margin-bottom: 4px; }
+
+    .lib-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .lib-item { background: rgba(15, 25, 45, 0.78); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .lib-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .lib-item-title { font-weight: 700; font-size: 0.96rem; color: #f8fafc; }
+    .lib-item-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+    .lib-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .status {
+      font-size: 0.84rem;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(15, 25, 45, 0.9);
+      border: 1px solid var(--border);
+    }
+    .status.ok { border-color: var(--success); color: #6ee7b7; }
+    .status.warn { border-color: var(--warning); color: #fde68a; }
+    .status.err { border-color: var(--danger); color: #fca5a5; }
+    #previewContainer { text-align: center; margin-top: 8px; }
+    #previewImg { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gallery-item { background: rgba(15, 25, 45, 0.78); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; }
+    .gallery-item img { width: 100%; border-radius: 8px; display: block; margin-bottom: 6px; }
+    .gallery-meta { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    #baloesCanvasWrap {
+      position: relative;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      text-align: center;
+      touch-action: none;
+    }
+    #baloesCanvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      cursor: grab;
+      touch-action: none;
+    }
+    #baloesCanvas:active { cursor: grabbing; }
+    .balloon-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .balloon-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 25, 45, 0.78);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .balloon-chip.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .story-panel-card {
+      background: rgba(15, 25, 45, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      text-align: center;
+    }
+    .story-panel-card img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .story-panel-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+    .story-panel-actions { display: flex; gap: 4px; justify-content: center; }
+    .story-panel-actions button {
+      margin: 0;
+      padding: 4px 6px;
+      font-size: 0.72rem;
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎨 Estruturador de Prompts v9.9.9</h1>
+      <div class="subtitle">Estúdio de Quadrinhos • Tradutor Duplo (Gemini + Fallback), JSON em Inglês & Colab</div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="openTab('tab-estruturador', this)">🧩 Cena</button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-biblioteca', this)">📚 Biblioteca</button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-colab', this)">🚀 Colab</button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-galeria', this)">🖼️ Galeria</button>
+      <button type="button" class="tab-btn" onclick="openTab('tab-baloes', this)">💬 Balões</button>
+    </div>
+
+    <!-- ABA 1: CENA -->
+    <div id="tab-estruturador" class="tab-panel active">
+      <div class="card">
+        <h2>🧩 Montar Cena</h2>
+
+        <!-- Enquadramento / Visão & Ângulo da Câmera -->
+        <div class="section-box">
+          <div class="section-title"><span>🎥 Visão (Plano) e Ângulo da Câmera</span></div>
+          <div class="row">
+            <div>
+              <label for="fVisao">Visão / Enquadramento</label>
+              <select id="fVisao">
+                <option value="wide full body shot showing entire bodies and surroundings" selected>Corpo todo (mostra cenário)</option>
+                <option value="medium shot from the waist up, showing environment">Meio corpo (da cintura pra cima)</option>
+                <option value="medium wide shot from the knees up, clear background">Plano americano (joelhos pra cima)</option>
+                <option value="close-up portrait focusing on faces and shoulders">Apenas o rosto (Close-up)</option>
+              </select>
+            </div>
+            <div>
+              <label for="fAngulo">Ângulo da Câmera</label>
+              <select id="fAngulo">
+                <option value="eye-level camera angle" selected>Nível dos olhos (Natural)</option>
+                <option value="low-angle shot looking slightly up">Contra-plongée (de baixo p/ cima)</option>
+                <option value="high-angle shot looking down">Plongée (de cima p/ baixo)</option>
+                <option value="three-quarter view">Três quartos (3/4)</option>
+                <option value="side profile view">Perfil lateral</option>
+                <option value="over-the-shoulder shot">Por cima do ombro</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cenário -->
+        <div class="section-box">
+          <div class="section-title"><span>🌆 Cenário / Ambiente (Prioridade Alta)</span></div>
+          <label for="sceneSelect">Escolher da Biblioteca</label>
+          <select id="sceneSelect" onchange="applyScenePreset()"></select>
+
+          <label for="fCenario">Descrição do Cenário e Profundidade (PT ou EN)</label>
+          <textarea id="fCenario" placeholder="Ex: interior de cafeteria moderna aconchegante, mesa de madeira, luz da manhã pela janela..."></textarea>
+        </div>
+
+        <!-- Personagem 1 -->
+        <div class="section-box">
+          <div class="section-title">
+            <span>👤 Personagem 1</span>
+            <select id="p1Pos" style="width: auto; padding: 4px 8px; font-size: 0.8rem;">
+              <option value="on the left" selected>Esquerda</option>
+              <option value="in the center">Centro</option>
+              <option value="on the right">Direita</option>
+            </select>
+          </div>
+          <label for="p1Select">Escolher da Biblioteca</label>
+          <select id="p1Select" onchange="applyCharPreset(1)"></select>
+
+          <label for="p1Desc">Traços fixos (Personagem 1)</label>
+          <textarea id="p1Desc" placeholder="Ex: 30yo woman, honey-blonde hair, grey-blue eyes, fair skin, curvy build..."></textarea>
+
+          <label for="p1Outfit">Roupa / Ação / Expressão (pode escrever em português)</label>
+          <textarea id="p1Outfit" placeholder="Ex: usando vestido curto vermelho, chega sorrindo feliz ao ver Ricardo..."></textarea>
+        </div>
+
+        <!-- Personagem 2 -->
+        <div class="section-box">
+          <div class="section-title">
+            <label class="toggle-inline" style="margin:0;">
+              <input type="checkbox" id="enableP2" onchange="toggleP2()" checked />
+              <span>👥 Ativar Personagem 2 (Cena em Dupla)</span>
+            </label>
+            <select id="p2Pos" style="width: auto; padding: 4px 8px; font-size: 0.8rem;">
+              <option value="on the right" selected>Direita</option>
+              <option value="on the left">Esquerda</option>
+              <option value="in the center">Centro</option>
+            </select>
+          </div>
+
+          <div id="p2Body" style="display:block;">
+            <label for="p2Select">Escolher da Biblioteca</label>
+            <select id="p2Select" onchange="applyCharPreset(2)"></select>
+
+            <label for="p2Desc">Traços fixos (Personagem 2)</label>
+            <textarea id="p2Desc" placeholder="Ex: 35yo man, short dark brown hair, neat light beard..."></textarea>
+
+            <label for="p2Outfit">Roupa / Ação / Expressão (pode escrever em português)</label>
+            <textarea id="p2Outfit" placeholder="Ex: de sobretudo escuro, olha surpreso ao ver Helena entrar..."></textarea>
+          </div>
+        </div>
+
+        <!-- Requisitos técnicos recolhíveis -->
+        <details class="tech-box">
+          <summary>⚙️ Requisitos Técnicos — Iluminação e Lente</summary>
+          <div class="tech-content">
+            <div class="row">
+              <div>
+                <label for="fLuz">Iluminação</label>
+                <select id="fLuz">
+                  <option value="soft natural window light">Luz natural suave (janela)</option>
+                  <option value="golden hour warm sunlight">Golden hour (entardecer)</option>
+                  <option value="cinematic noir lighting, dramatic shadows">Cinematográfica noir</option>
+                  <option value="bright overcast daylight">Dia nublado (luz difusa)</option>
+                  <option value="cozy warm indoor lamp light">Luz interna aconchegante</option>
+                </select>
+              </div>
+              <div>
+                <label for="fCamera">Lente / Estilo</label>
+                <select id="fCamera">
+                  <option value="35mm lens, photorealistic, realistic skin texture, raw photo">35mm (Mostra bem o cenário)</option>
+                  <option value="50mm lens, photorealistic, natural depth of field">50mm (Natural)</option>
+                  <option value="85mm lens, shallow depth of field, sharp eyes">85mm (Retrato / Close-up)</option>
+                </select>
+              </div>
+            </div>
+            <label for="fExtra">Detalhes técnicos extras (opcional)</label>
+            <textarea id="fExtra" style="min-height: 86px;" placeholder="Ex: natural film grain, subtle skin imperfections, single unified continuous scene"></textarea>
+            <ul>
+              <li><strong>Tradutor duplo:</strong> usa sua chave do <strong>Gemini</strong> como motor principal. Se não houver chave (ou der erro/limite), usa automaticamente o tradutor gratuito de backup.</li>
+              <li><strong>Exportação JSON em inglês:</strong> ao clicar em <em>Exportar JSON</em> na aba Biblioteca, os textos são traduzidos para inglês antes de baixar.</li>
+            </ul>
+          </div>
+        </details>
+
+        <div class="actions-row-3">
+          <button type="button" class="btn-secondary" onclick="buildPrompt()">✨ Montar</button>
+          <button type="button" id="btnTranslateCena" class="btn-translate" onclick="translatePreviewPrompt()">🌐 Traduzir</button>
+          <button type="button" class="btn-success" onclick="sendToColabTab()">➡️ Colab</button>
+        </div>
+        <div id="translateStatus" class="status" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Prévia do Prompt Estruturado</h2>
+        <textarea id="builtPromptPreview" class="prompt-output" placeholder="O prompt estruturado (e traduzido) aparecerá aqui..."></textarea>
+      </div>
+    </div>
+
+    <!-- ABA 2: BIBLIOTECA -->
+    <div id="tab-biblioteca" class="tab-panel">
+      <div class="card">
+        <h2>👤 Personagens Salvos</h2>
+        <div id="charList" class="lib-grid"></div>
+        <details class="tech-box" style="margin-top: 12px;">
+          <summary>➕ Adicionar Novo Personagem</summary>
+          <div class="tech-content">
+            <label for="newCharName">Nome</label>
+            <input type="text" id="newCharName" placeholder="Ex: Helena (Noir)" />
+            <label for="newCharDesc">Descrição fixa (pode ser em PT ou EN)</label>
+            <textarea id="newCharDesc" placeholder="Ex: mulher de 30 anos, cabelo loiro mel, olhos azul-acinzentados..."></textarea>
+            <button type="button" class="btn-success" onclick="addCharacter()">Salvar Personagem</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>🌆 Cenários Salvos</h2>
+        <div id="sceneList" class="lib-grid"></div>
+        <details class="tech-box" style="margin-top: 12px;">
+          <summary>➕ Adicionar Novo Cenário</summary>
+          <div class="tech-content">
+            <label for="newSceneName">Nome do Cenário</label>
+            <input type="text" id="newSceneName" placeholder="Ex: Rua Chuvosa à Noite" />
+            <label for="newSceneDesc">Descrição (pode ser em PT ou EN)</label>
+            <textarea id="newSceneDesc" placeholder="Ex: rua molhada à noite, reflexos de neon no asfalto, neblina leve..."></textarea>
+            <button type="button" class="btn-success" onclick="addScene()">Salvar Cenário</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>💾 Backup da Biblioteca (JSON em Inglês)</h2>
+        <div class="actions-row">
+          <button type="button" id="btnExportJson" class="btn-secondary" onclick="exportLibrary()">⬇️ Exportar JSON (EN)</button>
+          <button type="button" class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ Importar JSON</button>
+        </div>
+        <div id="exportStatus" class="status" style="display:none;"></div>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importLibrary(event)" />
+      </div>
+    </div>
+
+    <!-- ABA 3: COLAB -->
+    <div id="tab-colab" class="tab-panel">
+      <div class="card">
+        <h2>🔌 Conexão & Tradutor (Gemini + Fallback)</h2>
+        <label for="colabUrl">Link do Túnel Cloudflare (trycloudflare.com)</label>
+        <input type="text" id="colabUrl" value="https://christopher-agency-house-administrator.trycloudflare.com" />
+        <div class="actions-row">
+          <button type="button" class="btn-secondary" onclick="testConnection()">Testar Conexão</button>
+          <button type="button" class="btn-secondary" onclick="saveUrl()">Salvar Link</button>
+        </div>
+
+        <label for="colabNotebookUrl">Link do Notebook no Google Colab (para abrir no Chrome)</label>
+        <input type="text" id="colabNotebookUrl" value="https://colab.research.google.com/drive/1GO07fLr6OkDHnQujc1rvkZLinVj3PKhP" placeholder="https://colab.research.google.com/drive/..." />
+        <div class="actions-row">
+          <button type="button" class="btn-success" onclick="openColabInChrome()">🌐 Abrir Colab no Chrome</button>
+          <button type="button" class="btn-danger" onclick="endColabSession()">🛑 Encerrar Sessão</button>
+        </div>
+        <div id="connStatus" class="status">Pronto para testar a conexão.</div>
+
+        <details class="tech-box" style="margin-top: 12px;">
+          <summary>🔑 Chave de API do Gemini (Tradutor Principal)</summary>
+          <div class="tech-content">
+            <label for="geminiApiKey">Google Gemini API Key (opcional — se vazio, usa tradutor gratuito)</label>
+            <input type="password" id="geminiApiKey" placeholder="AIzaSy..." />
+            <div class="actions-row">
+              <button type="button" class="btn-secondary" onclick="saveGeminiKey()">Salvar Chave</button>
+              <button type="button" class="btn-danger" onclick="clearGeminiKey()">Limpar Chave</button>
+            </div>
+            <div id="keyStatus" class="status" style="display:none;"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>📝 Prompts para Geração</h2>
+        <label for="prompt">Prompt Positivo (inglês recomendado)</label>
+        <textarea id="prompt" class="big-field" placeholder="Monte na aba Cena ou digite aqui..."></textarea>
+        <button type="button" id="btnTranslateColab" class="btn-translate" onclick="translateColabPrompt()">🌐 Traduzir Prompt para Inglês</button>
+
+        <label for="negPrompt">Prompt Negativo (Anti-colagem reforçado)</label>
+        <textarea id="negPrompt" class="neg-field">split screen, collage, side-by-side panels, grid, diptych, comic panel border, two separate photos, ugly, deformed, blurry, watermark, text, low quality, bad anatomy, extra fingers, merged bodies, duplicate faces, cartoon, 3d render</textarea>
+
+        <details class="tech-box">
+          <summary>⚙️ Requisitos Técnicos — Juggernaut XL v9 (Resolução, Steps, CFG, Seed)</summary>
+          <div class="tech-content">
+            <div class="row">
+              <div>
+                <label for="resolution">Resolução (SDXL)</label>
+                <select id="resolution">
+                  <option value="832x1216">Vertical (832 × 1216) — Solo</option>
+                  <option value="1216x832" selected>Horizontal (1216 × 832) — Dupla</option>
+                  <option value="1024x1024">Quadrada (1024 × 1024)</option>
+                </select>
+              </div>
+              <div>
+                <label for="seed">Seed (-1 = Aleatória)</label>
+                <input type="number" id="seed" value="-1" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="steps">Passos (Steps)</label>
+                <input type="number" id="steps" value="30" min="15" max="60" />
+              </div>
+              <div>
+                <label for="cfg">CFG Scale</label>
+                <input type="number" id="cfg" value="5.5" step="0.5" min="1" max="15" />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <button id="btnGenerate" class="btn-success" onclick="generateImage()">🚀 Gerar Imagem no Colab</button>
+        <div id="genStatus" class="status" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>🖼️ Resultado Atual</h2>
+        <div id="previewContainer">
+          <p id="emptyMsg" style="color: var(--muted); font-size: 0.85rem;">Nenhuma imagem gerada ainda.</p>
+          <img id="previewImg" alt="Imagem gerada no Colab" />
+          <div id="resultMeta" style="font-size: 0.8rem; color: var(--muted); margin-top: 8px;"></div>
+          <button id="btnDownload" class="btn-secondary" style="display:none;" onclick="downloadImage()">⬇️ Baixar Imagem (PNG)</button>
+          <button id="btnSendToBaloes" class="btn-success" style="display:none;" onclick="sendCurrentImageToBaloes()">💬 Adicionar Balões nesta Imagem</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 4: GALERIA -->
+    <div id="tab-galeria" class="tab-panel">
+      <div class="card">
+        <h2>🖼️ Imagens da Sessão</h2>
+        <div id="galleryEmpty" style="color: var(--muted); font-size: 0.85rem; text-align:center; padding: 12px 0;">
+          As imagens geradas nesta sessão aparecerão aqui.
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+        <button type="button" class="btn-secondary" onclick="clearGallery()">Limpar Galeria da Sessão</button>
+      </div>
+    </div>
+
+    <!-- ABA 5: BALÕES -->
+    <div id="tab-baloes" class="tab-panel">
+      <div class="card">
+        <h2>💬 Editor de Balões para Quadrinhos</h2>
+        <div class="actions-row">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('balloonImgInput').click()">📂 Importar Imagem</button>
+          <button type="button" class="btn-secondary" onclick="useLastColabImage()">🔄 Usar Última do Colab</button>
+        </div>
+        <input type="file" id="balloonImgInput" accept="image/*" style="display:none;" onchange="loadBalloonImageFile(event)" />
+
+        <div id="baloesCanvasWrap" style="margin-top: 12px;">
+          <canvas id="baloesCanvas" width="1216" height="832"></canvas>
+        </div>
+        <div style="font-size: 0.78rem; color: var(--muted); margin-top: 6px; text-align: center;">
+          Toque e arraste qualquer balão direto na imagem para reposicionar.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📜 Lista de Falas (Roteiro)</h2>
+        <div class="actions-row">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('scriptFileInput').click()">📂 Importar Arquivo (.txt / .json)</button>
+          <button type="button" class="btn-secondary" onclick="clearScriptLines()">🧹 Limpar Lista</button>
+        </div>
+        <input type="file" id="scriptFileInput" accept=".txt,.json,.md" style="display:none;" onchange="loadScriptFile(event)" />
+
+        <label for="scriptSelect">Selecionar Fala da Lista</label>
+        <select id="scriptSelect" onchange="applySelectedScriptLine()">
+          <option value="">-- Escolha uma fala do roteiro --</option>
+        </select>
+
+        <div class="actions-row">
+          <button type="button" class="btn-success" onclick="addBalloonFromScript()">➕ Inserir Fala na Imagem</button>
+          <button type="button" class="btn-secondary" onclick="exportSampleScript()">⬇️ Baixar Modelo (.txt)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>➕ Adicionar ou Editar Balão</h2>
+        <label for="bText">Texto do Balão</label>
+        <textarea id="bText" style="min-height: 76px;" placeholder="Ex: Que surpresa boa te ver aqui!"></textarea>
+
+        <div class="row">
+          <div>
+            <label for="bType">Tipo de Balão</label>
+            <select id="bType">
+              <option value="speech">💬 Fala (com cauda)</option>
+              <option value="thought">💭 Pensamento (nuvem)</option>
+              <option value="shout">💥 Grito / Ação</option>
+              <option value="caption">📝 Legenda / Narração</option>
+            </select>
+          </div>
+          <div>
+            <label for="bTail">Posição da Cauda</label>
+            <select id="bTail" onchange="updateTailLive()">
+              <option value="bottom-left">Baixo • Esquerda</option>
+              <option value="bottom-center">Baixo • Centro</option>
+              <option value="bottom-right">Baixo • Direita</option>
+              <option value="top-left">Cima • Esquerda</option>
+              <option value="top-center">Cima • Centro</option>
+              <option value="top-right">Cima • Direita</option>
+              <option value="left-middle">Lateral • Esquerda</option>
+              <option value="right-middle">Lateral • Direita</option>
+              <option value="none">Sem cauda</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="bFontSize">Tamanho do Texto</label>
+            <input type="number" id="bFontSize" value="34" min="14" max="90" />
+          </div>
+          <div>
+            <label for="bWidth">Largura do Balão (px)</label>
+            <input type="number" id="bWidth" value="360" min="140" max="900" step="20" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="bBgColor">Cor de Fundo</label>
+            <select id="bBgColor">
+              <option value="#ffffff">Branco clássico</option>
+              <option value="#fef08a">Amarelo legenda</option>
+              <option value="#0f172a">Escuro (Noir)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bTextColor">Cor do Texto</label>
+            <select id="bTextColor">
+              <option value="#0f172a">Preto</option>
+              <option value="#f8fafc">Branco</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions-row-3">
+          <button type="button" class="btn-success" onclick="addBalloon()">➕ Adicionar</button>
+          <button type="button" class="btn-secondary" onclick="updateSelectedBalloon()">✏️ Atualizar</button>
+          <button type="button" class="btn-danger" onclick="deleteSelectedBalloon()">🗑️ Excluir</button>
+        </div>
+
+        <div id="balloonList" class="balloon-list"></div>
+
+        <button type="button" class="btn-success" style="margin-top: 14px;" onclick="exportBalloonImage()">⬇️ Baixar Quadro Atual (PNG)</button>
+      </div>
+
+      <!-- NOVO: MONTAR E SALVAR HISTÓRIA (A4 & ROLAGEM DE CELULAR) -->
+      <div class="card">
+        <h2>📖 Salvar História (A4 & Rolagem de Celular)</h2>
+        <div class="row">
+          <div>
+            <label for="storyTitle">Título da História (opcional)</label>
+            <input type="text" id="storyTitle" placeholder="Ex: Encontro na Cafeteria — Ep. 1" />
+          </div>
+          <div>
+            <label for="storyBg">Fundo da Página</label>
+            <select id="storyBg">
+              <option value="#ffffff">Branco (Impressão A4)</option>
+              <option value="#0f172a">Escuro (Noir / Leitura)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="a4Cols">Colunas na Folha A4</label>
+            <select id="a4Cols">
+              <option value="1">1 coluna (quadros grandes)</option>
+              <option value="2" selected>2 colunas (padrão HQ)</option>
+            </select>
+          </div>
+          <div>
+            <label for="storyGap">Espaço entre quadros (px)</label>
+            <input type="number" id="storyGap" value="24" min="0" max="80" step="4" />
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn-success" onclick="addCurrentPanelToStory()">➕ Adicionar Quadro à História</button>
+          <button type="button" class="btn-danger" onclick="clearStoryPanels()">🧹 Limpar História</button>
+        </div>
+
+        <div id="storyEmpty" style="color: var(--muted); font-size: 0.82rem; text-align: center; padding: 10px 0;">
+          Nenhum quadro adicionado ainda. Monte um quadro com balões acima e clique em <strong>Adicionar Quadro à História</strong>. (Se exportar vazio, o app usa o quadro atual!)
+        </div>
+        <div id="storyGrid" class="story-grid"></div>
+
+        <div style="margin-top: 12px; font-size: 0.82rem; font-weight: 700; color: var(--accent);">📄 Formato Folha A4</div>
+        <div class="actions-row">
+          <button type="button" class="btn-secondary" onclick="exportStoryA4('png')">🖼️ Salvar A4 (PNG)</button>
+          <button type="button" class="btn-success" onclick="exportStoryA4('pdf')">📑 Salvar A4 (PDF)</button>
+        </div>
+
+        <div style="margin-top: 12px; font-size: 0.82rem; font-weight: 700; color: var(--accent);">📱 Formato Rolagem de Celular (Webtoon)</div>
+        <div class="actions-row">
+          <button type="button" class="btn-secondary" onclick="exportStoryMobile('png')">🖼️ Salvar Rolagem (PNG)</button>
+          <button type="button" class="btn-success" onclick="exportStoryMobile('pdf')">📑 Salvar Rolagem (PDF)</button>
+        </div>
+
+        <div id="storyStatus" class="status" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_URL = "estruturador_colab_url";
+    const STORAGE_NOTEBOOK_URL = "estruturador_colab_notebook_url";
+    const STORAGE_KEY = "estruturador_gemini_key";
+    const STORAGE_LIB = "estruturador_biblioteca_v2_pt";
+    const DEFAULT_URL = "https://christopher-agency-house-administrator.trycloudflare.com";
+    const DEFAULT_NOTEBOOK_URL = "https://colab.research.google.com/drive/1GO07fLr6OkDHnQujc1rvkZLinVj3PKhP";
+    const sessionGallery = [];
+
+    const DEFAULT_LIBRARY = {
+      characters: [
+        { id: "helena-base", name: "Helena", desc: "mulher de 30 anos, cabelo loiro mel, olhos azul-acinzentados, pele clara, corpo curvilíneo, completamente vestida, textura de pele realista" },
+        { id: "ricardo-base", name: "Ricardo", desc: "homem de 35 anos, cabelo castanho escuro curto, barba leve e bem aparada, olhos escuros expressivos, textura de pele realista" }
+      ],
+      scenes: [
+        { id: "cafeteria-manha", name: "Cafeteria (Manhã)", desc: "interior aconchegante de cafeteria moderna, mesa de madeira, luz do sol da manhã entrando por janela grande, xícaras de café, fundo desfocado" },
+        { id: "rua-chuvosa", name: "Rua Chuvosa Noir", desc: "rua de paralelepípedos molhada à noite, reflexos de neon no asfalto, neblina sutil ao fundo" }
+      ]
+    };
+
+    let library = loadLibrary();
+    function loadLibrary() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LIB);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_LIBRARY));
+    }
+    function saveLibrary() {
+      localStorage.setItem(STORAGE_LIB, JSON.stringify(library));
+      renderLibrary();
+      populateSelects();
+    }
+
+    // ==================== MONTAR E EXPORTAR HISTÓRIA (A4 & ROLAGEM DE CELULAR) ====================
+    const storyPanels = []; // [{ id, dataUrl, w, h }]
+
+    function getStoryStatus(msg, cls = "") {
+      const st = document.getElementById("storyStatus");
+      if (!st) return;
+      st.style.display = "block";
+      st.className = "status" + (cls ? " " + cls : "");
+      st.textContent = msg;
+    }
+
+    function addCurrentPanelToStory() {
+      if (!bCanvas) return;
+      const prevSel = selectedBalloonId;
+      selectedBalloonId = null;
+      drawBaloesScene();
+      const dataUrl = bCanvas.toDataURL("image/jpeg", 0.92);
+      const panel = {
+        id: "p_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        dataUrl,
+        w: bCanvas.width,
+        h: bCanvas.height
+      };
+      storyPanels.push(panel);
+      selectedBalloonId = prevSel;
+      drawBaloesScene();
+      renderStoryGrid();
+      getStoryStatus(`✅ Quadro #${storyPanels.length} adicionado à história!`, "ok");
+    }
+
+    function moveStoryPanel(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= storyPanels.length) return;
+      const tmp = storyPanels[idx];
+      storyPanels[idx] = storyPanels[target];
+      storyPanels[target] = tmp;
+      renderStoryGrid();
+    }
+
+    function removeStoryPanel(idx) {
+      storyPanels.splice(idx, 1);
+      renderStoryGrid();
+    }
+
+    function clearStoryPanels() {
+      storyPanels.length = 0;
+      renderStoryGrid();
+      getStoryStatus("História limpa.", "warn");
+    }
+
+    function renderStoryGrid() {
+      const grid = document.getElementById("storyGrid");
+      const empty = document.getElementById("storyEmpty");
+      if (!grid || !empty) return;
+      if (storyPanels.length === 0) {
+        empty.style.display = "block";
+        grid.innerHTML = "";
+        return;
+      }
+      empty.style.display = "none";
+      grid.innerHTML = storyPanels.map((p, idx) => `
+        <div class="story-panel-card">
+          <img src="${p.dataUrl}" alt="Quadro ${idx + 1}" />
+          <div class="story-panel-meta">Quadro #${idx + 1}</div>
+          <div class="story-panel-actions">
+            <button type="button" class="btn-secondary" onclick="moveStoryPanel(${idx}, -1)">◀</button>
+            <button type="button" class="btn-secondary" onclick="moveStoryPanel(${idx}, 1)">▶</button>
+            <button type="button" class="btn-danger" onclick="removeStoryPanel(${idx})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function getActivePanelsOrCurrent() {
+      if (storyPanels.length > 0) return storyPanels;
+      // Fallback: captura o quadro atual do canvas
+      const prevSel = selectedBalloonId;
+      selectedBalloonId = null;
+      drawBaloesScene();
+      const dataUrl = bCanvas.toDataURL("image/jpeg", 0.92);
+      const current = [{ id: "current", dataUrl, w: bCanvas.width, h: bCanvas.height }];
+      selectedBalloonId = prevSel;
+      drawBaloesScene();
+      return current;
+    }
+
+    function loadHtmlImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function downloadDataUrl(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+    }
+
+    // Gerador PDF puro em JavaScript (100% offline, suporta múltiplas páginas com JPEGs embutidos)
+    function buildPdfFromJpegPages(pages) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [];
+      let pos = 0;
+
+      const pushStr = (s) => {
+        const b = enc.encode(s);
+        chunks.push(b);
+        pos += b.length;
+      };
+      const pushBytes = (b) => {
+        chunks.push(b);
+        pos += b.length;
+      };
+
+      const startObj = (num) => {
+        offsets[num] = pos;
+        pushStr(`${num} 0 obj\n`);
+      };
+      const endObj = () => pushStr("endobj\n");
+
+      const base64ToBytes = (dataUrl) => {
+        const b64 = dataUrl.split(",")[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      };
+
+      pushStr("%PDF-1.3\n%\xff\xff\xff\xff\n");
+
+      const catalogObj = 1;
+      const pagesObj = 2;
+      const pageObjNums = [];
+      let nextObj = 3;
+
+      const prepared = pages.map((pg) => {
+        const imgObj = nextObj++;
+        const contentObj = nextObj++;
+        const pageObj = nextObj++;
+        pageObjNums.push(pageObj);
+        return {
+          ...pg,
+          bytes: base64ToBytes(pg.dataUrl),
+          imgObj,
+          contentObj,
+          pageObj
+        };
+      });
+
+      startObj(catalogObj);
+      pushStr(`<< /Type /Catalog /Pages ${pagesObj} 0 R >>\n`);
+      endObj();
+
+      startObj(pagesObj);
+      pushStr(`<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(" ")}] /Count ${pageObjNums.length} >>\n`);
+      endObj();
+
+      for (const p of prepared) {
+        startObj(p.imgObj);
+        pushStr(`<< /Type /XObject /Subtype /Image /Width ${p.pxW} /Height ${p.pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);
+        pushBytes(p.bytes);
+        pushStr("\nendstream\n");
+        endObj();
+
+        const content = `q\n${p.widthPt.toFixed(2)} 0 0 ${p.heightPt.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
+        const contentBytes = enc.encode(content);
+        startObj(p.contentObj);
+        pushStr(`<< /Length ${contentBytes.length} >>\nstream\n`);
+        pushBytes(contentBytes);
+        pushStr("endstream\n");
+        endObj();
+
+        startObj(p.pageObj);
+        pushStr(`<< /Type /Page /Parent ${pagesObj} 0 R /Resources << /XObject << /Im0 ${p.imgObj} 0 R >> >> /MediaBox [0 0 ${p.widthPt.toFixed(2)} ${p.heightPt.toFixed(2)}] /Contents ${p.contentObj} 0 R >>\n`);
+        endObj();
+      }
+
+      const xrefPos = pos;
+      pushStr(`xref\n0 ${nextObj}\n`);
+      pushStr("0000000000 65535 f \n");
+      for (let i = 1; i < nextObj; i++) {
+        const off = String(offsets[i] || 0).padStart(10, "0");
+        pushStr(`${off} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size ${nextObj} /Root ${catalogObj} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+      return new Blob(chunks, { type: "application/pdf" });
+    }
+
+    async function exportStoryA4(format) {
+      const panels = getActivePanelsOrCurrent();
+      const title = (document.getElementById("storyTitle").value || "").trim();
+      const bg = document.getElementById("storyBg").value || "#ffffff";
+      const textColor = bg === "#0f172a" ? "#f8fafc" : "#0f172a";
+      const cols = Number(document.getElementById("a4Cols").value) || 2;
+      const gap = Number(document.getElementById("storyGap").value) || 24;
+
+      // A4 em 150 DPI: 1240 x 1754 px (595.28 x 841.89 pt)
+      const A4_W = 1240;
+      const A4_H = 1754;
+      const margin = 56;
+      const usableW = A4_W - margin * 2;
+      const cellW = (usableW - gap * (cols - 1)) / cols;
+      const cellH = Math.round(cellW * (cols === 1 ? 0.68 : 0.72));
+      const titleH = title ? 90 : 0;
+
+      const usableHPage1 = A4_H - margin * 2 - titleH;
+      const rowsPerPage1 = Math.max(1, Math.floor((usableHPage1 + gap) / (cellH + gap)));
+      const usableHNext = A4_H - margin * 2;
+      const rowsPerPageNext = Math.max(1, Math.floor((usableHNext + gap) / (cellH + gap)));
+
+      getStoryStatus("⏳ Gerando folha(s) A4...", "");
+
+      const imgs = await Promise.all(panels.map(p => loadHtmlImage(p.dataUrl)));
+      const pagesData = [];
+      let idx = 0;
+      let pageNum = 0;
+
+      while (idx < imgs.length) {
+        const c = document.createElement("canvas");
+        c.width = A4_W;
+        c.height = A4_H;
+        const ctx = c.getContext("2d");
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, A4_W, A4_H);
+
+        let curY = margin;
+        if (pageNum === 0 && title) {
+          ctx.fillStyle = textColor;
+          ctx.font = "bold 44px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(title, A4_W / 2, margin + 32);
+          curY += titleH;
+        }
+
+        const maxRows = pageNum === 0 ? rowsPerPage1 : rowsPerPageNext;
+        for (let r = 0; r < maxRows && idx < imgs.length; r++) {
+          for (let col = 0; col < cols && idx < imgs.length; col++) {
+            const img = imgs[idx++];
+            const x = margin + col * (cellW + gap);
+            const y = curY + r * (cellH + gap);
+
+            // Desenha imagem mantendo proporção (contain com moldura leve)
+            const scale = Math.min(cellW / img.width, cellH / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            const dx = x + (cellW - dw) / 2;
+            const dy = y + (cellH - dh) / 2;
+
+            ctx.fillStyle = bg === "#0f172a" ? "#1e293b" : "#f1f5f9";
+            ctx.fillRect(dx, dy, dw, dh);
+            ctx.drawImage(img, dx, dy, dw, dh);
+            ctx.strokeStyle = bg === "#0f172a" ? "#475569" : "#0f172a";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(dx, dy, dw, dh);
+          }
+        }
+
+        pagesData.push({
+          dataUrl: c.toDataURL(format === "pdf" ? "image/jpeg" : "image/png", 0.92),
+          widthPt: 595.28,
+          heightPt: 841.89,
+          pxW: A4_W,
+          pxH: A4_H
+        });
+        pageNum++;
+      }
+
+      const stamp = Date.now();
+      if (format === "png") {
+        pagesData.forEach((pg, i) => {
+          const suffix = pagesData.length > 1 ? `_pag${i + 1}` : "";
+          downloadDataUrl(pg.dataUrl, `historia_A4${suffix}_${stamp}.png`);
+        });
+        getStoryStatus(`✅ ${pagesData.length} folha(s) A4 salva(s) em PNG!`, "ok");
+      } else {
+        const pdfBlob = buildPdfFromJpegPages(pagesData);
+        const url = URL.createObjectURL(pdfBlob);
+        downloadDataUrl(url, `historia_A4_${stamp}.pdf`);
+        getStoryStatus(`✅ História salva em PDF A4 (${pagesData.length} página(s))!`, "ok");
+      }
+    }
+
+    async function exportStoryMobile(format) {
+      const panels = getActivePanelsOrCurrent();
+      const title = (document.getElementById("storyTitle").value || "").trim();
+      const bg = document.getElementById("storyBg").value || "#0f172a";
+      const textColor = bg === "#0f172a" ? "#f8fafc" : "#0f172a";
+      const gap = Number(document.getElementById("storyGap").value) || 24;
+
+      // Largura padrão mobile / webtoon
+      const MOB_W = 1080;
+      const pad = 28;
+      const usableW = MOB_W - pad * 2;
+      const titleH = title ? 100 : 0;
+
+      getStoryStatus("⏳ Gerando formato Rolagem de Celular...", "");
+
+      const imgs = await Promise.all(panels.map(p => loadHtmlImage(p.dataUrl)));
+      const scaledHeights = imgs.map(img => Math.round((usableW / img.width) * img.height));
+      const totalH = pad + titleH + scaledHeights.reduce((a, b) => a + b, 0) + gap * Math.max(0, imgs.length - 1) + pad;
+
+      const c = document.createElement("canvas");
+      c.width = MOB_W;
+      c.height = totalH;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, MOB_W, totalH);
+
+      let curY = pad;
+      if (title) {
+        ctx.fillStyle = textColor;
+        ctx.font = "bold 46px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(title, MOB_W / 2, pad + 40);
+        curY += titleH;
+      }
+
+      imgs.forEach((img, idx) => {
+        const h = scaledHeights[idx];
+        ctx.drawImage(img, pad, curY, usableW, h);
+        ctx.strokeStyle = bg === "#0f172a" ? "#475569" : "#0f172a";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(pad, curY, usableW, h);
+        curY += h + gap;
+      });
+
+      const stamp = Date.now();
+      if (format === "png") {
+        downloadDataUrl(c.toDataURL("image/png"), `historia_rolagem_celular_${stamp}.png`);
+        getStoryStatus(`✅ História salva em Rolagem de Celular (PNG ${MOB_W}×${totalH}px)!`, "ok");
+      } else {
+        // Proporção em pontos mantendo largura de tela (412pt) e altura proporcional contínua
+        const widthPt = 412;
+        const heightPt = (totalH / MOB_W) * widthPt;
+        const pdfBlob = buildPdfFromJpegPages([{
+          dataUrl: c.toDataURL("image/jpeg", 0.92),
+          widthPt,
+          heightPt,
+          pxW: MOB_W,
+          pxH: totalH
+        }]);
+        downloadDataUrl(URL.createObjectURL(pdfBlob), `historia_rolagem_celular_${stamp}.pdf`);
+        getStoryStatus(`✅ História salva em Rolagem de Celular (PDF contínuo)!`, "ok");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedUrl = localStorage.getItem(STORAGE_URL);
+      document.getElementById("colabUrl").value = savedUrl ? savedUrl : DEFAULT_URL;
+      const savedNbUrl = localStorage.getItem(STORAGE_NOTEBOOK_URL);
+      if (document.getElementById("colabNotebookUrl")) {
+        document.getElementById("colabNotebookUrl").value = savedNbUrl ? savedNbUrl : DEFAULT_NOTEBOOK_URL;
+      }
+      const savedKey = localStorage.getItem(STORAGE_KEY);
+      if (savedKey) document.getElementById("geminiApiKey").value = savedKey;
+      renderLibrary();
+      populateSelects();
+      applyCharPreset(1);
+      applyCharPreset(2);
+      applyScenePreset();
+      document.getElementById("p1Outfit").value = "usando um vestido curto vermelho, entrando na cafeteria e sorrindo calorosamente ao ver Ricardo";
+      document.getElementById("p2Outfit").value = "usando um sobretudo escuro sobre uma camisa casual, sentado à mesa de madeira olhando agradavelmente surpreso para Helena";
+      buildPrompt();
+      const built = document.getElementById("builtPromptPreview").value;
+      document.getElementById("prompt").value = built;
+    });
+
+    function openTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btnEl.classList.add("active");
+    }
+
+    function saveGeminiKey() {
+      const key = document.getElementById("geminiApiKey").value.trim();
+      localStorage.setItem(STORAGE_KEY, key);
+      const st = document.getElementById("keyStatus");
+      st.style.display = "block";
+      st.className = "status ok";
+      st.textContent = key ? "✅ Chave Gemini salva neste aparelho!" : "ℹ️ Chave vazia — o app usará o tradutor gratuito.";
+    }
+    function clearGeminiKey() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("geminiApiKey").value = "";
+      const st = document.getElementById("keyStatus");
+      st.style.display = "block";
+      st.className = "status warn";
+      st.textContent = "Chave removida. Usando tradutor gratuito de fallback.";
+    }
+
+    // MOTOR DE TRADUÇÃO DUPLO: 1) Gemini API  2) Fallback gratuito MyMemory (com quebra em blocos)
+    async function translateToEnglish(text) {
+      const clean = (text || "").trim();
+      if (!clean) return { translated: "", engine: "vazio" };
+
+      const apiKey = (localStorage.getItem(STORAGE_KEY) || document.getElementById("geminiApiKey").value || "").trim();
+      if (apiKey) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const body = {
+            contents: [{
+              parts: [{
+                text: "Translate the following image-generation prompt into concise, natural English suitable for Stable Diffusion XL / Juggernaut XL. Keep already-English technical terms intact. Return ONLY the final translated English prompt, with no quotes, no markdown, and no explanations.\n\n" + clean
+              }]
+            }],
+            generationConfig: { temperature: 0.2 }
+          };
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+          const data = await res.json();
+          const out = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (out) return { translated: out.replace(/^["']|["']$/g, ""), engine: "Gemini API" };
+        } catch (err) {
+          console.warn("Falha no Gemini, ativando fallback gratuito:", err);
+        }
+      }
+
+      // Fallback gratuito: MyMemory dividido em blocos de até ~400 caracteres
+      const parts = clean.split(/,\s*/);
+      const chunks = [];
+      let current = "";
+      for (const p of parts) {
+        if ((current + ", " + p).length > 380 && current) {
+          chunks.push(current);
+          current = p;
+        } else {
+          current = current ? current + ", " + p : p;
+        }
+      }
+      if (current) chunks.push(current);
+
+      const translatedChunks = [];
+      for (const ch of chunks) {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch)}&langpair=pt|en`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Fallback HTTP ${res.status}`);
+        const data = await res.json();
+        const t = data?.responseData?.translatedText;
+        translatedChunks.push(t || ch);
+      }
+      return { translated: translatedChunks.join(", "), engine: "Tradutor Gratuito (Fallback)" };
+    }
+
+    async function translatePreviewPrompt() {
+      buildPrompt();
+      const box = document.getElementById("builtPromptPreview");
+      const raw = box.value.trim();
+      if (!raw) { alert("Monte ou digite um prompt primeiro."); return; }
+      const btn = document.getElementById("btnTranslateCena");
+      const st = document.getElementById("translateStatus");
+      btn.disabled = true;
+      btn.textContent = "⏳ Traduzindo...";
+      st.style.display = "block";
+      st.className = "status";
+      st.textContent = "Traduzindo para inglês (Gemini → fallback gratuito)...";
+      try {
+        const { translated, engine } = await translateToEnglish(raw);
+        box.value = translated;
+        st.className = "status ok";
+        st.textContent = `✅ Traduzido para inglês via ${engine}!`;
+      } catch (err) {
+        st.className = "status err";
+        st.textContent = `❌ Erro ao traduzir (${err.message}).`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🌐 Traduzir";
+      }
+    }
+
+    async function translateColabPrompt() {
+      const box = document.getElementById("prompt");
+      const raw = box.value.trim();
+      if (!raw) { alert("Digite um prompt primeiro."); return; }
+      const btn = document.getElementById("btnTranslateColab");
+      const st = document.getElementById("genStatus");
+      btn.disabled = true;
+      btn.textContent = "⏳ Traduzindo...";
+      st.style.display = "block";
+      st.className = "status";
+      st.textContent = "Traduzindo para inglês...";
+      try {
+        const { translated, engine } = await translateToEnglish(raw);
+        box.value = translated;
+        st.className = "status ok";
+        st.textContent = `✅ Prompt traduzido via ${engine}!`;
+      } catch (err) {
+        st.className = "status err";
+        st.textContent = `❌ Erro ao traduzir (${err.message}).`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🌐 Traduzir Prompt para Inglês";
+      }
+    }
+
+    function toggleP2() {
+      const on = document.getElementById("enableP2").checked;
+      document.getElementById("p2Body").style.display = on ? "block" : "none";
+      if (on) {
+        applyCharPreset(2);
+        document.getElementById("resolution").value = "1216x832";
+      }
+    }
+
+    function populateSelects() {
+      const p1Sel = document.getElementById("p1Select");
+      const p2Sel = document.getElementById("p2Select");
+      const scSel = document.getElementById("sceneSelect");
+      const fill = (sel, items, emptyLabel) => {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">${emptyLabel}</option>` +
+          items.map(i => `<option value="${i.id}">${i.name}</option>`).join("");
+        if (items.some(i => i.id === prev)) sel.value = prev;
+      };
+      fill(p1Sel, library.characters, "-- Escolher personagem --");
+      fill(p2Sel, library.characters, "-- Escolher personagem --");
+      fill(scSel, library.scenes, "-- Escolher cenário --");
+      if (!p1Sel.value && library.characters[0]) p1Sel.value = library.characters[0].id;
+      if (!p2Sel.value && library.characters[1]) p2Sel.value = library.characters[1].id;
+      if (!scSel.value && library.scenes[0]) scSel.value = library.scenes[0].id;
+    }
+
+    function applyCharPreset(slot) {
+      const id = document.getElementById(`p${slot}Select`).value;
+      const found = library.characters.find(c => c.id === id);
+      if (found) document.getElementById(`p${slot}Desc`).value = found.desc;
+    }
+
+    function applyScenePreset() {
+      const id = document.getElementById("sceneSelect").value;
+      const found = library.scenes.find(s => s.id === id);
+      if (found) document.getElementById("fCenario").value = found.desc;
+    }
+
+    function renderLibrary() {
+      document.getElementById("charList").innerHTML = library.characters.map(c => `
+        <div class="lib-item">
+          <div class="lib-item-header"><span class="lib-item-title">${c.name}</span></div>
+          <div class="lib-item-desc">${c.desc}</div>
+          <div class="lib-actions">
+            <button type="button" class="btn-secondary btn-sm" onclick="useChar('${c.id}', 1)">Usar em P1</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="useChar('${c.id}', 2)">Usar em P2</button>
+            <button type="button" class="btn-danger btn-sm" onclick="deleteChar('${c.id}')">Excluir</button>
+          </div>
+        </div>`).join("") || `<div style="color:var(--muted);font-size:0.85rem;">Nenhum personagem salvo.</div>`;
+
+      document.getElementById("sceneList").innerHTML = library.scenes.map(s => `
+        <div class="lib-item">
+          <div class="lib-item-header"><span class="lib-item-title">${s.name}</span></div>
+          <div class="lib-item-desc">${s.desc}</div>
+          <div class="lib-actions">
+            <button type="button" class="btn-secondary btn-sm" onclick="useScene('${s.id}')">Usar na Cena</button>
+            <button type="button" class="btn-danger btn-sm" onclick="deleteScene('${s.id}')">Excluir</button>
+          </div>
+        </div>`).join("") || `<div style="color:var(--muted);font-size:0.85rem;">Nenhum cenário salvo.</div>`;
+    }
+
+    function useChar(id, slot) {
+      if (slot === 2) {
+        document.getElementById("enableP2").checked = true;
+        document.getElementById("p2Body").style.display = "block";
+      }
+      document.getElementById(`p${slot}Select`).value = id;
+      applyCharPreset(slot);
+      openTab("tab-estruturador", document.querySelectorAll(".tab-btn")[0]);
+    }
+    function useScene(id) {
+      document.getElementById("sceneSelect").value = id;
+      applyScenePreset();
+      openTab("tab-estruturador", document.querySelectorAll(".tab-btn")[0]);
+    }
+    function addCharacter() {
+      const name = document.getElementById("newCharName").value.trim();
+      const desc = document.getElementById("newCharDesc").value.trim();
+      if (!name || !desc) { alert("Preencha nome e descrição."); return; }
+      library.characters.push({ id: "char_" + Date.now(), name, desc });
+      document.getElementById("newCharName").value = "";
+      document.getElementById("newCharDesc").value = "";
+      saveLibrary();
+    }
+    function deleteChar(id) { library.characters = library.characters.filter(c => c.id !== id); saveLibrary(); }
+    function addScene() {
+      const name = document.getElementById("newSceneName").value.trim();
+      const desc = document.getElementById("newSceneDesc").value.trim();
+      if (!name || !desc) { alert("Preencha nome e descrição do cenário."); return; }
+      library.scenes.push({ id: "scene_" + Date.now(), name, desc });
+      document.getElementById("newSceneName").value = "";
+      document.getElementById("newSceneDesc").value = "";
+      saveLibrary();
+    }
+    function deleteScene(id) { library.scenes = library.scenes.filter(s => s.id !== id); saveLibrary(); }
+
+    // EXPORTA JSON JÁ TRADUZIDO PARA INGLÊS
+    async function exportLibrary() {
+      const btn = document.getElementById("btnExportJson");
+      const st = document.getElementById("exportStatus");
+      btn.disabled = true;
+      btn.textContent = "⏳ Traduzindo JSON...";
+      st.style.display = "block";
+      st.className = "status";
+      st.textContent = "Traduzindo descrições de personagens e cenários para inglês antes de salvar...";
+      try {
+        const englishLib = { characters: [], scenes: [] };
+        let lastEngine = "Gemini / Fallback";
+        for (const c of library.characters) {
+          const res = await translateToEnglish(c.desc);
+          lastEngine = res.engine;
+          englishLib.characters.push({ id: c.id, name: c.name, desc: res.translated || c.desc });
+        }
+        for (const s of library.scenes) {
+          const res = await translateToEnglish(s.desc);
+          lastEngine = res.engine;
+          englishLib.scenes.push({ id: s.id, name: s.name, desc: res.translated || s.desc });
+        }
+        const blob = new Blob([JSON.stringify(englishLib, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "biblioteca_estruturador_v9_9_9_en.json";
+        a.click();
+        st.className = "status ok";
+        st.textContent = `✅ JSON exportado em inglês (${lastEngine})!`;
+      } catch (err) {
+        st.className = "status err";
+        st.textContent = `❌ Erro ao traduzir na exportação (${err.message}).`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⬇️ Exportar JSON (EN)";
+      }
+    }
+
+    function importLibrary(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.characters) && Array.isArray(data.scenes)) {
+            library = data; saveLibrary(); alert("Biblioteca importada com sucesso!");
+          } else { alert("Arquivo JSON inválido."); }
+        } catch (e) { alert("Erro ao ler o JSON."); }
+      };
+      reader.readAsText(file);
+    }
+
+    function buildPrompt() {
+      const visao = document.getElementById("fVisao").value;
+      const angulo = document.getElementById("fAngulo").value;
+      const cenario = document.getElementById("fCenario").value.trim();
+
+      const p1Desc = document.getElementById("p1Desc").value.trim();
+      const p1Out = document.getElementById("p1Outfit").value.trim();
+      const p1Pos = document.getElementById("p1Pos").value;
+
+      const hasP2 = document.getElementById("enableP2").checked;
+      const p2Desc = document.getElementById("p2Desc").value.trim();
+      const p2Out = document.getElementById("p2Outfit").value.trim();
+      const p2Pos = document.getElementById("p2Pos").value;
+
+      const luz = document.getElementById("fLuz").value;
+      const cam = document.getElementById("fCamera").value;
+      const extra = document.getElementById("fExtra").value.trim();
+
+      const parts = [];
+      if (hasP2 && (p2Desc || p2Out)) {
+        // Ordem otimizada para duplas no SDXL / Juggernaut XL v9:
+        // Coloca quantidade/sujeitos logo nos primeiros tokens para não ignorar o Personagem 2
+        const detectGender = (txt) => {
+          const t = (txt || "").toLowerCase();
+          if (/\b(woman|mulher|garota|moça|menina|female)\b/.test(t)) return "woman";
+          if (/\b(man|homem|rapaz|moço|menino|male)\b/.test(t)) return "man";
+          return "person";
+        };
+        const g1 = detectGender(p1Desc + " " + p1Out);
+        const g2 = detectGender(p2Desc + " " + p2Out);
+        let pairTag = "2people";
+        if ((g1 === "man" && g2 === "woman") || (g1 === "woman" && g2 === "man")) {
+          pairTag = "1man and 1woman, a couple interacting";
+        } else if (g1 === "woman" && g2 === "woman") {
+          pairTag = "2women interacting";
+        } else if (g1 === "man" && g2 === "man") {
+          pairTag = "2men interacting";
+        } else {
+          pairTag = "2people interacting";
+        }
+
+        parts.push(pairTag);
+        if (cenario) parts.push(`inside ${cenario}`);
+        if (visao) parts.push(visao);
+        if (angulo) parts.push(angulo);
+
+        const p1Block = [p1Pos, p1Desc, p1Out].filter(Boolean).join(", ");
+        const p2Block = [p2Pos, p2Desc, p2Out].filter(Boolean).join(", ");
+        if (p1Block) parts.push(p1Block);
+        if (p2Block) parts.push(p2Block);
+      } else {
+        parts.push("single continuous candid photograph");
+        if (visao) parts.push(visao);
+        if (angulo) parts.push(angulo);
+        const p1Block = [p1Desc, p1Out].filter(Boolean).join(", ");
+        if (p1Block) parts.push(p1Block);
+        if (cenario) parts.push(`inside ${cenario}`);
+      }
+
+      if (luz) parts.push(luz);
+      if (cam) parts.push(cam);
+      if (extra) parts.push(extra);
+
+      const finalPrompt = parts.join(", ");
+      document.getElementById("builtPromptPreview").value = finalPrompt;
+      return finalPrompt;
+    }
+
+    function sendToColabTab() {
+      const preview = document.getElementById("builtPromptPreview").value.trim();
+      const built = preview || buildPrompt();
+      if (!built) { alert("Preencha pelo menos um campo da cena."); return; }
+      document.getElementById("prompt").value = built;
+      openTab("tab-colab", document.querySelectorAll(".tab-btn")[2]);
+    }
+
+    function getCleanUrl() { return document.getElementById("colabUrl").value.trim().replace(/\/+$/, ""); }
+    function saveUrl() {
+      localStorage.setItem(STORAGE_URL, getCleanUrl());
+      const nbInput = document.getElementById("colabNotebookUrl");
+      if (nbInput && nbInput.value.trim()) {
+        localStorage.setItem(STORAGE_NOTEBOOK_URL, nbInput.value.trim());
+      }
+      const st = document.getElementById("connStatus");
+      st.className = "status ok";
+      st.textContent = "✅ Link salvo no aparelho!";
+    }
+
+    function openColabInChrome() {
+      const nbInput = document.getElementById("colabNotebookUrl");
+      const rawUrl = (nbInput ? nbInput.value : "").trim();
+      const targetUrl = rawUrl || DEFAULT_NOTEBOOK_URL;
+      if (rawUrl) {
+        localStorage.setItem(STORAGE_NOTEBOOK_URL, rawUrl);
+      }
+      const st = document.getElementById("connStatus");
+      st.className = "status ok";
+      st.textContent = rawUrl
+        ? "🌐 Abrindo seu notebook no Google Colab..."
+        : "🌐 Abrindo Google Colab (dica: cole o link do seu notebook acima para abrir direto).";
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    }
+
+    async function endColabSession() {
+      const tunnelUrl = getCleanUrl();
+      const nbInput = document.getElementById("colabNotebookUrl");
+      const nbUrl = (nbInput && nbInput.value.trim()) ? nbInput.value.trim() : DEFAULT_NOTEBOOK_URL;
+      const st = document.getElementById("connStatus");
+      st.className = "status warn";
+      st.textContent = "⏳ Tentando encerrar o servidor no Colab...";
+
+      // 1. Tenta avisar o endpoint /shutdown (caso o servidor do Colab tenha esse endpoint)
+      let remoteShutdownOk = false;
+      if (tunnelUrl) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch(`${tunnelUrl}/shutdown`, { method: "POST", signal: controller.signal });
+          clearTimeout(timer);
+          if (res.ok) remoteShutdownOk = true;
+        } catch (e) {}
+      }
+
+      // 2. Limpa o link do túnel ativo para impedir novas requisições/consumo de dados pelo app
+      localStorage.removeItem(STORAGE_URL);
+      document.getElementById("colabUrl").value = "";
+
+      if (remoteShutdownOk) {
+        st.className = "status ok";
+        st.textContent = "🛑 Sessão encerrada remotamente e link do túnel limpo! Nenhum dado será mais consumido pelo app.";
+      } else {
+        st.className = "status warn";
+        st.textContent = "🛑 Link do túnel desconectado no app para parar o consumo de dados. Para zerar as Compute Units da GPU, confirme no Colab: Ambiente de execução → Desconectar e excluir ambiente de execução.";
+        if (confirm("Link desconectado no app! Quer abrir o Colab no Chrome agora para clicar em 'Desconectar e excluir ambiente de execução' e parar o gasto da GPU?")) {
+          window.open(nbUrl, "_blank", "noopener,noreferrer");
+        }
+      }
+    }
+    async function testConnection() {
+      const url = getCleanUrl();
+      const st = document.getElementById("connStatus");
+      st.className = "status";
+      st.textContent = "⏳ Testando conexão com o Colab...";
+      try {
+        const res = await fetch(`${url}/health`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        saveUrl();
+        st.className = "status ok";
+        st.textContent = `✅ Conectado! GPU: ${data.gpu || "Ativa"} | Modelo: ${data.model || "Juggernaut XL v9"}`;
+      } catch (err) {
+        st.className = "status err";
+        st.textContent = `❌ Falha ao conectar (${err.message}).`;
+      }
+    }
+    async function generateImage() {
+      const url = getCleanUrl();
+      const prompt = document.getElementById("prompt").value.trim();
+      if (!prompt) { alert("Digite ou envie um prompt primeiro."); return; }
+      const [width, height] = document.getElementById("resolution").value.split("x").map(Number);
+      const payload = {
+        prompt,
+        negative_prompt: document.getElementById("negPrompt").value.trim(),
+        width,
+        height,
+        steps: Number(document.getElementById("steps").value) || 30,
+        cfg_scale: Number(document.getElementById("cfg").value) || 5.5,
+        seed: Number(document.getElementById("seed").value)
+      };
+      const btn = document.getElementById("btnGenerate");
+      const st = document.getElementById("genStatus");
+      btn.disabled = true;
+      btn.textContent = "⏳ Gerando no Colab...";
+      st.style.display = "block";
+      st.className = "status";
+      st.textContent = "Enviando comando para o Juggernaut XL v9...";
+      try {
+        const res = await fetch(`${url}/generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        document.getElementById("emptyMsg").style.display = "none";
+        const img = document.getElementById("previewImg");
+        img.src = data.image_base64;
+        img.style.display = "inline-block";
+        document.getElementById("resultMeta").textContent = `Seed: ${data.seed} • Cópia salva no Drive (Estruturador_Outputs)`;
+        document.getElementById("btnDownload").style.display = "block";
+        document.getElementById("btnSendToBaloes").style.display = "block";
+        sessionGallery.unshift({ src: data.image_base64, seed: data.seed });
+        renderGallery();
+        st.className = "status ok";
+        st.textContent = "✅ Imagem gerada com sucesso!";
+      } catch (err) {
+        st.className = "status err";
+        st.textContent = `❌ Erro na geração: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Gerar Imagem no Colab";
+      }
+    }
+    function renderGallery() {
+      const grid = document.getElementById("galleryGrid");
+      const empty = document.getElementById("galleryEmpty");
+      grid.innerHTML = "";
+      if (sessionGallery.length === 0) { empty.style.display = "block"; return; }
+      empty.style.display = "none";
+      sessionGallery.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "gallery-item";
+        div.innerHTML = `
+          <img src="${item.src}" alt="Imagem ${idx + 1}" />
+          <div class="gallery-meta">Seed: ${item.seed}</div>
+          <a href="${item.src}" download="juggernaut_${item.seed}.png" style="color: #38bdf8; font-size: 0.78rem; text-decoration: none;">⬇️ Baixar</a>
+        `;
+        grid.appendChild(div);
+      });
+    }
+    function clearGallery() { sessionGallery.length = 0; renderGallery(); }
+    function downloadImage() {
+      const img = document.getElementById("previewImg");
+      if (!img.src) return;
+      const a = document.createElement("a");
+      a.href = img.src;
+      a.download = `juggernaut_${Date.now()}.png`;
+      a.click();
+    }
+
+    // ==================== ABA 5: EDITOR DE BALÕES (CANVAS) ====================
+    let bCanvas, bCtx;
+    let bImage = null;
+    const balloons = [];
+    let selectedBalloonId = null;
+    let dragState = null;
+
+    function initBaloesCanvas() {
+      bCanvas = document.getElementById("baloesCanvas");
+      if (!bCanvas) return;
+      bCtx = bCanvas.getContext("2d");
+      drawBaloesScene();
+
+      const getPos = (ev) => {
+        const rect = bCanvas.getBoundingClientRect();
+        const scaleX = bCanvas.width / rect.width;
+        const scaleY = bCanvas.height / rect.height;
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+      };
+
+      const startDrag = (ev) => {
+        const pos = getPos(ev);
+        for (let i = balloons.length - 1; i >= 0; i--) {
+          const b = balloons[i];
+          const h = measureBalloonHeight(b);
+          if (pos.x >= b.x - b.w / 2 && pos.x <= b.x + b.w / 2 && pos.y >= b.y - h / 2 && pos.y <= b.y + h / 2) {
+            selectedBalloonId = b.id;
+            fillBalloonForm(b);
+            renderBalloonList();
+            dragState = { id: b.id, offX: pos.x - b.x, offY: pos.y - b.y };
+            drawBaloesScene();
+            if (ev.cancelable) ev.preventDefault();
+            return;
+          }
+        }
+      };
+
+      const moveDrag = (ev) => {
+        if (!dragState) return;
+        const pos = getPos(ev);
+        const b = balloons.find(item => item.id === dragState.id);
+        if (b) {
+          b.x = Math.max(40, Math.min(bCanvas.width - 40, pos.x - dragState.offX));
+          b.y = Math.max(40, Math.min(bCanvas.height - 40, pos.y - dragState.offY));
+          drawBaloesScene();
+        }
+        if (ev.cancelable) ev.preventDefault();
+      };
+
+      const endDrag = () => { dragState = null; };
+
+      bCanvas.addEventListener("mousedown", startDrag);
+      bCanvas.addEventListener("mousemove", moveDrag);
+      window.addEventListener("mouseup", endDrag);
+
+      bCanvas.addEventListener("touchstart", startDrag, { passive: false });
+      bCanvas.addEventListener("touchmove", moveDrag, { passive: false });
+      window.addEventListener("touchend", endDrag);
+    }
+
+    function sendCurrentImageToBaloes() {
+      const img = document.getElementById("previewImg");
+      if (!img || !img.src) { alert("Gere uma imagem no Colab primeiro."); return; }
+      loadBalloonImageFromSrc(img.src);
+      openTab("tab-baloes", document.querySelectorAll(".tab-btn")[4]);
+    }
+
+    function useLastColabImage() {
+      const img = document.getElementById("previewImg");
+      if (img && img.src && img.style.display !== "none") {
+        loadBalloonImageFromSrc(img.src);
+      } else if (sessionGallery.length > 0) {
+        loadBalloonImageFromSrc(sessionGallery[0].src);
+      } else {
+        alert("Nenhuma imagem gerada ainda. Importe uma imagem da galeria do celular.");
+      }
+    }
+
+    function loadBalloonImageFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadBalloonImageFromSrc(reader.result);
+      reader.readAsDataURL(file);
+    }
+
+    function loadBalloonImageFromSrc(src) {
+      const img = new Image();
+      img.onload = () => {
+        bImage = img;
+        bCanvas.width = img.naturalWidth || 1216;
+        bCanvas.height = img.naturalHeight || 832;
+        drawBaloesScene();
+      };
+      img.src = src;
+    }
+
+    function wrapTextLines(text, maxWidth, fontSize) {
+      bCtx.font = `bold ${fontSize}px 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif`;
+      const words = (text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (bCtx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : ["..."];
+    }
+
+    function measureBalloonHeight(b) {
+      const padY = 26;
+      const lines = wrapTextLines(b.text, b.w - 44, b.fontSize);
+      return Math.max(88, lines.length * (b.fontSize * 1.25) + padY * 2);
+    }
+
+    function drawBaloesScene() {
+      if (!bCtx) return;
+      bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+
+      if (bImage) {
+        bCtx.drawImage(bImage, 0, 0, bCanvas.width, bCanvas.height);
+      } else {
+        bCtx.fillStyle = "#162238";
+        bCtx.fillRect(0, 0, bCanvas.width, bCanvas.height);
+        bCtx.fillStyle = "#94a3b8";
+        bCtx.font = "bold 32px system-ui, sans-serif";
+        bCtx.textAlign = "center";
+        bCtx.textBaseline = "middle";
+        bCtx.fillText("Importe uma imagem ou gere uma cena no Colab", bCanvas.width / 2, bCanvas.height / 2);
+      }
+
+      for (const b of balloons) {
+        drawSingleBalloon(b, b.id === selectedBalloonId);
+      }
+    }
+
+    function drawSingleBalloon(b, isSelected) {
+      const h = measureBalloonHeight(b);
+      const x = b.x - b.w / 2;
+      const y = b.y - h / 2;
+
+      bCtx.save();
+      bCtx.fillStyle = b.bg;
+      bCtx.strokeStyle = isSelected ? "#38bdf8" : "#0f172a";
+      bCtx.lineWidth = isSelected ? 6 : 4;
+
+      if (b.type === "caption") {
+        bCtx.beginPath();
+        bCtx.rect(x, y, b.w, h);
+        bCtx.fill();
+        bCtx.stroke();
+      } else if (b.type === "shout") {
+        bCtx.beginPath();
+        const spikes = 16;
+        const rx = b.w / 2 + 12;
+        const ry = h / 2 + 12;
+        for (let i = 0; i < spikes * 2; i++) {
+          const ang = (i * Math.PI) / spikes;
+          const rad = i % 2 === 0 ? 1.08 : 0.86;
+          const px = b.x + Math.cos(ang) * rx * rad;
+          const py = b.y + Math.sin(ang) * ry * rad;
+          if (i === 0) bCtx.moveTo(px, py);
+          else bCtx.lineTo(px, py);
+        }
+        bCtx.closePath();
+        bCtx.fill();
+        bCtx.stroke();
+      } else {
+        // speech & thought rounded ellipse
+        const r = b.type === "thought" ? Math.min(h / 2, 48) : 28;
+        bCtx.beginPath();
+        bCtx.roundRect(x, y, b.w, h, r);
+        bCtx.fill();
+        bCtx.stroke();
+
+        // Cauda / Indicador de fala (8 posições + sem cauda)
+        if (b.tail !== "none") {
+          let p1x, p1y, p2x, p2y, tipX, tipY, dot1X, dot1Y, dot2X, dot2Y;
+          if (b.tail.startsWith("bottom-")) {
+            const cx = b.tail === "bottom-left" ? b.x - b.w * 0.22 : b.tail === "bottom-right" ? b.x + b.w * 0.22 : b.x;
+            p1x = cx - 16; p1y = y + h - 3;
+            p2x = cx + 16; p2y = y + h - 3;
+            tipX = b.tail === "bottom-left" ? cx - 26 : b.tail === "bottom-right" ? cx + 26 : cx;
+            tipY = y + h + 36;
+            dot1X = cx; dot1Y = y + h + 16;
+            dot2X = tipX; dot2Y = y + h + 38;
+          } else if (b.tail.startsWith("top-")) {
+            const cx = b.tail === "top-left" ? b.x - b.w * 0.22 : b.tail === "top-right" ? b.x + b.w * 0.22 : b.x;
+            p1x = cx - 16; p1y = y + 3;
+            p2x = cx + 16; p2y = y + 3;
+            tipX = b.tail === "top-left" ? cx - 26 : b.tail === "top-right" ? cx + 26 : cx;
+            tipY = y - 36;
+            dot1X = cx; dot1Y = y - 16;
+            dot2X = tipX; dot2Y = y - 38;
+          } else if (b.tail === "left-middle") {
+            p1x = x + 3; p1y = b.y - 16;
+            p2x = x + 3; p2y = b.y + 16;
+            tipX = x - 38; tipY = b.y;
+            dot1X = x - 16; dot1Y = b.y;
+            dot2X = x - 38; dot2Y = b.y;
+          } else if (b.tail === "right-middle") {
+            p1x = x + b.w - 3; p1y = b.y - 16;
+            p2x = x + b.w - 3; p2y = b.y + 16;
+            tipX = x + b.w + 38; tipY = b.y;
+            dot1X = x + b.w + 16; dot1Y = b.y;
+            dot2X = x + b.w + 38; dot2Y = b.y;
+          }
+
+          if (b.type === "thought") {
+            bCtx.beginPath();
+            bCtx.arc(dot1X, dot1Y, 10, 0, Math.PI * 2);
+            bCtx.fill();
+            bCtx.stroke();
+            bCtx.beginPath();
+            bCtx.arc(dot2X, dot2Y, 6, 0, Math.PI * 2);
+            bCtx.fill();
+            bCtx.stroke();
+          } else {
+            bCtx.beginPath();
+            bCtx.moveTo(p1x, p1y);
+            bCtx.lineTo(tipX, tipY);
+            bCtx.lineTo(p2x, p2y);
+            bCtx.closePath();
+            bCtx.fill();
+            bCtx.stroke();
+          }
+        }
+      }
+
+      // Texto
+      const lines = wrapTextLines(b.text, b.w - 44, b.fontSize);
+      bCtx.fillStyle = b.color;
+      bCtx.font = `bold ${b.fontSize}px 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif`;
+      bCtx.textAlign = "center";
+      bCtx.textBaseline = "middle";
+      const lineH = b.fontSize * 1.25;
+      const startY = b.y - ((lines.length - 1) * lineH) / 2;
+      lines.forEach((ln, idx) => {
+        bCtx.fillText(ln, b.x, startY + idx * lineH);
+      });
+      bCtx.restore();
+    }
+
+    function addBalloon() {
+      const text = document.getElementById("bText").value.trim() || "Olá! Que bom te ver aqui.";
+      const b = {
+        id: "b_" + Date.now(),
+        text,
+        type: document.getElementById("bType").value,
+        tail: document.getElementById("bTail").value,
+        fontSize: Number(document.getElementById("bFontSize").value) || 34,
+        w: Number(document.getElementById("bWidth").value) || 360,
+        bg: document.getElementById("bBgColor").value,
+        color: document.getElementById("bTextColor").value,
+        x: bCanvas.width / 2,
+        y: Math.max(120, bCanvas.height * 0.25)
+      };
+      balloons.push(b);
+      selectedBalloonId = b.id;
+      renderBalloonList();
+      drawBaloesScene();
+    }
+
+    function fillBalloonForm(b) {
+      document.getElementById("bText").value = b.text;
+      document.getElementById("bType").value = b.type;
+      document.getElementById("bTail").value = b.tail;
+      document.getElementById("bFontSize").value = b.fontSize;
+      document.getElementById("bWidth").value = b.w;
+      document.getElementById("bBgColor").value = b.bg;
+      document.getElementById("bTextColor").value = b.color;
+    }
+
+    function updateSelectedBalloon() {
+      const b = balloons.find(item => item.id === selectedBalloonId);
+      if (!b) { alert("Toque em um balão na imagem ou na lista para selecionar."); return; }
+      b.text = document.getElementById("bText").value.trim() || b.text;
+      b.type = document.getElementById("bType").value;
+      b.tail = document.getElementById("bTail").value;
+      b.fontSize = Number(document.getElementById("bFontSize").value) || 34;
+      b.w = Number(document.getElementById("bWidth").value) || 360;
+      b.bg = document.getElementById("bBgColor").value;
+      b.color = document.getElementById("bTextColor").value;
+      renderBalloonList();
+      drawBaloesScene();
+    }
+
+    function deleteSelectedBalloon() {
+      if (!selectedBalloonId) return;
+      const idx = balloons.findIndex(item => item.id === selectedBalloonId);
+      if (idx >= 0) balloons.splice(idx, 1);
+      selectedBalloonId = balloons.length ? balloons[balloons.length - 1].id : null;
+      renderBalloonList();
+      drawBaloesScene();
+    }
+
+    function renderBalloonList() {
+      const list = document.getElementById("balloonList");
+      if (!list) return;
+      list.innerHTML = balloons.map((b, i) => `
+        <div class="balloon-chip ${b.id === selectedBalloonId ? "selected" : ""}" onclick="selectBalloon('${b.id}')">
+          <span><strong>#${i + 1}</strong> (${b.type}) — ${b.text.slice(0, 32)}${b.text.length > 32 ? "..." : ""}</span>
+          <span>Editar</span>
+        </div>`).join("");
+    }
+
+    function selectBalloon(id) {
+      selectedBalloonId = id;
+      const b = balloons.find(item => item.id === id);
+      if (b) fillBalloonForm(b);
+      renderBalloonList();
+      drawBaloesScene();
+    }
+
+    function exportBalloonImage() {
+      const prevSel = selectedBalloonId;
+      selectedBalloonId = null;
+      drawBaloesScene();
+      const url = bCanvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `quadrinho_baloes_${Date.now()}.png`;
+      a.click();
+      selectedBalloonId = prevSel;
+      drawBaloesScene();
+    }
+
+
+    // ==================== LISTA DE FALAS (ROTEIRO) ====================
+    const STORAGE_SCRIPT = "estruturador_falas_v1";
+    const DEFAULT_SCRIPT_LINES = [
+      "Helena: Que surpresa boa te ver aqui, Ricardo!",
+      "Ricardo: Eu estava pensando em você agora mesmo...",
+      "Helena: Senta aqui, preciso te contar o que aconteceu ontem.",
+      "Ricardo: (Será que ela descobriu sobre a carta?)"
+    ];
+    let scriptLines = loadScriptLines();
+
+    function loadScriptLines() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SCRIPT);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_SCRIPT_LINES];
+    }
+
+    function saveScriptLines() {
+      localStorage.setItem(STORAGE_SCRIPT, JSON.stringify(scriptLines));
+      renderScriptSelect();
+    }
+
+    function renderScriptSelect() {
+      const sel = document.getElementById("scriptSelect");
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- Escolha uma fala do roteiro (${scriptLines.length}) --</option>` +
+        scriptLines.map((line, i) => `<option value="${i}">${i + 1}. ${line}</option>`).join("");
+    }
+
+    function applySelectedScriptLine() {
+      const sel = document.getElementById("scriptSelect");
+      if (!sel || sel.value === "") return;
+      const line = scriptLines[Number(sel.value)] || "";
+      // Remove prefixo "Personagem: " se existir, para ir limpo para o balão
+      const clean = line.replace(/^[^:]{2,25}:\s*/, "");
+      document.getElementById("bText").value = clean;
+      if (line.includes("(") && line.includes(")")) {
+        document.getElementById("bType").value = "thought";
+      } else {
+        document.getElementById("bType").value = "speech";
+      }
+    }
+
+    function addBalloonFromScript() {
+      const sel = document.getElementById("scriptSelect");
+      if (sel && sel.value !== "") {
+        applySelectedScriptLine();
+      }
+      addBalloon();
+    }
+
+    function loadScriptFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || "").trim();
+        let lines = [];
+        if (file.name.toLowerCase().endsWith(".json")) {
+          try {
+            const data = JSON.parse(content);
+            if (Array.isArray(data)) {
+              lines = data.map(item => typeof item === "string" ? item : `${item.personagem ? item.personagem + ": " : ""}${item.fala || item.text || ""}`);
+            } else if (Array.isArray(data.falas)) {
+              lines = data.falas.map(item => typeof item === "string" ? item : `${item.personagem ? item.personagem + ": " : ""}${item.fala || item.text || ""}`);
+            }
+          } catch (e) {
+            alert("JSON inválido. Use uma lista de frases ou um arquivo .txt com uma fala por linha.");
+            return;
+          }
+        } else {
+          lines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        }
+        if (!lines.length) { alert("Nenhuma fala encontrada no arquivo."); return; }
+        scriptLines = lines;
+        saveScriptLines();
+        alert(`✅ ${lines.length} falas carregadas na lista!`);
+      };
+      reader.readAsText(file);
+    }
+
+    function clearScriptLines() {
+      scriptLines = [];
+      saveScriptLines();
+    }
+
+    function exportSampleScript() {
+      const sample = [
+        "Helena: Que surpresa boa te ver aqui, Ricardo!",
+        "Ricardo: Eu estava pensando em você agora mesmo...",
+        "Helena: Senta aqui, preciso te contar o que aconteceu ontem.",
+        "Ricardo: (Será que ela descobriu sobre a carta?)"
+      ].join("\n");
+      const blob = new Blob([sample], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "modelo_falas_quadrinho.txt";
+      a.click();
+    }
+
+    function updateTailLive() {
+      const b = balloons.find(item => item.id === selectedBalloonId);
+      if (!b) return;
+      b.tail = document.getElementById("bTail").value;
+      drawBaloesScene();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBaloesCanvas();
+      renderScriptSelect();
+    });
+  </script>
+</body>
+</html>
