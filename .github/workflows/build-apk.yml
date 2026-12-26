@@ -1,4 +1,4 @@
-name: Build Android APK (v9.9.9)
+name: Build Android APK (v10.1)
 
 on:
   push:
@@ -23,10 +23,11 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Organizar pasta www
+      - name: Organizar pasta www e ícone
         run: |
-          mkdir -p www
-          cp index.html manifest.json bg-doodle.jpg www/ 2>/dev/null || true
+          mkdir -p www assets
+          cp index.html manifest.json bg-doodle.jpg icon.png www/ 2>/dev/null || true
+          cp icon.png assets/icon.png 2>/dev/null || true
 
       - name: Install dependencies
         run: |
@@ -35,6 +36,7 @@ jobs:
       - name: Capacitor Android setup
         run: |
           npx cap add android || true
+          npx @capacitor/assets generate --android --iconBackgroundColor '#162238' || true
           npx cap sync
 
       - name: Build Android APK
@@ -46,5 +48,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: estruturador-v9.9.9-apk
+          name: estruturador-v10.1-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
