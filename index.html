@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Estruturador de Prompts v10.1 • Quadrinhos, Tradutor & Colab</title>
+  <title>Estruturador de Prompts v10.2 • Quadrinhos, Tradutor & Colab</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#162238" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -43,15 +43,19 @@
     .subtitle { font-size: 0.85rem; color: var(--muted); }
 
     .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 5px;
-      background: rgba(15, 25, 45, 0.82);
+      background: rgba(15, 25, 45, 0.96);
       border: 1px solid var(--border);
-      padding: 5px;
+      padding: 6px;
       border-radius: 14px;
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     }
     .tab-btn {
       margin: 0;
@@ -256,7 +260,7 @@
 <body>
   <div class="container">
     <header>
-      <h1>🎨 Estruturador de Prompts v10.1</h1>
+      <h1>🎨 Estruturador de Prompts v10.2</h1>
       <div class="subtitle">Estúdio de Quadrinhos • Tradutor Duplo (Gemini + Fallback), JSON em Inglês & Colab</div>
     </header>
 
@@ -651,77 +655,13 @@
 
         <div id="balloonList" class="balloon-list"></div>
 
-        <div class="actions-row-3" style="margin-top: 14px;">
-          <button type="button" class="btn-success" onclick="exportBalloonImage()">⬇️ Baixar PNG</button>
-          <button type="button" class="btn-secondary" onclick="shareCurrentBalloonImage()">📤 Compartilhar</button>
-          <button type="button" class="btn-translate" onclick="saveCurrentBalloonToDrive()">☁️ Salvar Drive</button>
-        </div>
-      </div>
-
-      <!-- NOVO: MONTAR E SALVAR HISTÓRIA (A4 & ROLAGEM DE CELULAR) -->
-      <div class="card">
-        <h2>📖 Salvar História (A4 & Rolagem de Celular)</h2>
-        <div class="row">
-          <div>
-            <label for="storyTitle">Título da História (opcional)</label>
-            <input type="text" id="storyTitle" placeholder="Ex: Encontro na Cafeteria — Ep. 1" />
-          </div>
-          <div>
-            <label for="storyBg">Fundo da Página</label>
-            <select id="storyBg">
-              <option value="#ffffff">Branco (Impressão A4)</option>
-              <option value="#0f172a">Escuro (Noir / Leitura)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label for="a4Cols">Colunas na Folha A4</label>
-            <select id="a4Cols">
-              <option value="1">1 coluna (quadros grandes)</option>
-              <option value="2" selected>2 colunas (padrão HQ)</option>
-            </select>
-          </div>
-          <div>
-            <label for="storyGap">Espaço entre quadros (px)</label>
-            <input type="number" id="storyGap" value="24" min="0" max="80" step="4" />
-          </div>
-        </div>
-
-        <div class="actions-row">
-          <button type="button" class="btn-success" onclick="addCurrentPanelToStory()">➕ Adicionar Quadro à História</button>
-          <button type="button" class="btn-danger" onclick="clearStoryPanels()">🧹 Limpar História</button>
-        </div>
-
-        <div id="storyEmpty" style="color: var(--muted); font-size: 0.82rem; text-align: center; padding: 10px 0;">
-          Nenhum quadro adicionado ainda. Monte um quadro com balões acima e clique em <strong>Adicionar Quadro à História</strong>. (Se exportar vazio, o app usa o quadro atual!)
-        </div>
-        <div id="storyGrid" class="story-grid"></div>
-
-        <div style="margin-top: 12px; font-size: 0.82rem; font-weight: 700; color: var(--accent);">📄 Formato Folha A4</div>
-        <div class="actions-row">
-          <button type="button" class="btn-secondary" onclick="exportStoryA4('png')">🖼️ Salvar A4 (PNG)</button>
-          <button type="button" class="btn-success" onclick="exportStoryA4('pdf')">📑 Salvar A4 (PDF)</button>
-        </div>
-
-        <div style="margin-top: 12px; font-size: 0.82rem; font-weight: 700; color: var(--accent);">📱 Formato Rolagem de Celular (Webtoon)</div>
-        <div class="actions-row">
-          <button type="button" class="btn-secondary" onclick="exportStoryMobile('png')">🖼️ Salvar Rolagem (PNG)</button>
-          <button type="button" class="btn-success" onclick="exportStoryMobile('pdf')">📑 Salvar Rolagem (PDF)</button>
-        </div>
-
-        <div style="margin-top: 12px; font-size: 0.82rem; font-weight: 700; color: var(--accent);">☁️ Google Drive & Compartilhamento Nativo (Android)</div>
-        <div class="actions-row">
-          <button type="button" class="btn-translate" onclick="saveStoryToDrive('a4')">☁️ A4 → Drive (Quadrinhos)</button>
-          <button type="button" class="btn-translate" onclick="saveStoryToDrive('mobile')">☁️ Rolagem → Drive</button>
-        </div>
-        <div class="actions-row">
-          <button type="button" class="btn-secondary" onclick="shareStoryNative('a4')">📤 Compartilhar A4</button>
-          <button type="button" class="btn-secondary" onclick="shareStoryNative('mobile')">📤 Compartilhar Rolagem</button>
+        <div class="actions-row" style="margin-top: 14px;">
+          <button type="button" class="btn-translate" onclick="saveCurrentBalloonToDrive()">☁️ Salvar no Drive</button>
+          <button type="button" class="btn-success" onclick="shareCurrentBalloonImage()">📤 Compartilhar</button>
         </div>
         <div id="storyStatus" class="status" style="display:none;"></div>
       </div>
+
     </div>
   </div>
 
@@ -1390,7 +1330,7 @@
         const blob = new Blob([JSON.stringify(englishLib, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "biblioteca_estruturador_v10_1_en.json";
+        a.download = "biblioteca_estruturador_v10_2_en.json";
         a.click();
         st.className = "status ok";
         st.textContent = `✅ JSON exportado em inglês (${lastEngine})!`;
@@ -2096,7 +2036,7 @@
     }
 
 
-    // ==================== COMPARTILHAMENTO NATIVO & SALVAR NO DRIVE (v10.1) ====================
+    // ==================== COMPARTILHAMENTO NATIVO & SALVAR NO DRIVE (v10.2) ====================
     async function dataUrlToFile(dataUrl, filename, mimeType) {
       const res = await fetch(dataUrl);
       const blob = await res.blob();
@@ -2104,6 +2044,32 @@
     }
 
     async function shareDataUrlNative(dataUrl, filename, titleText) {
+      // 1. Tenta plugin nativo do Capacitor (Android APK)
+      try {
+        const Cap = window.Capacitor;
+        const Filesystem = Cap?.Plugins?.Filesystem;
+        const Share = Cap?.Plugins?.Share;
+        if (Filesystem && Share) {
+          const base64Data = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+          const saved = await Filesystem.writeFile({
+            path: filename,
+            data: base64Data,
+            directory: "CACHE"
+          });
+          await Share.share({
+            title: titleText || filename,
+            text: "Quadrinho criado no Estruturador de Prompts v10.2",
+            url: saved.uri,
+            dialogTitle: "Compartilhar ou Salvar Quadrinho"
+          });
+          getStoryStatus(`✅ Compartilhado: ${filename}`, "ok");
+          return true;
+        }
+      } catch (capErr) {
+        console.warn("Capacitor Share/Filesystem falhou:", capErr);
+      }
+
+      // 2. Fallback para navegador / Chrome (Web Share API)
       try {
         const mime = filename.endsWith(".pdf") ? "application/pdf" : "image/png";
         const file = await dataUrlToFile(dataUrl, filename, mime);
@@ -2111,7 +2077,7 @@
           await navigator.share({
             files: [file],
             title: titleText || filename,
-            text: "Quadrinho criado no Estruturador de Prompts v10.1"
+            text: "Quadrinho criado no Estruturador de Prompts v10.2"
           });
           getStoryStatus(`✅ Compartilhado: ${filename}`, "ok");
           return true;
@@ -2123,6 +2089,7 @@
         }
         console.warn("navigator.share falhou:", err);
       }
+
       downloadDataUrl(dataUrl, filename);
       getStoryStatus(`ℹ️ Compartilhamento nativo indisponível; tentativa de download direto realizada (${filename}).`, "warn");
       return false;
