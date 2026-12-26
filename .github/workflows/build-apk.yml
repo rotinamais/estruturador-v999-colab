@@ -1,0 +1,50 @@
+name: Build Android APK (v9.9.9)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Organizar pasta www
+        run: |
+          mkdir -p www
+          cp index.html manifest.json bg-doodle.jpg www/ 2>/dev/null || true
+
+      - name: Install dependencies
+        run: |
+          npm install
+
+      - name: Capacitor Android setup
+        run: |
+          npx cap add android || true
+          npx cap sync
+
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: estruturador-v9.9.9-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
