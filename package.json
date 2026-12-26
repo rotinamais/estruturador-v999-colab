@@ -1,7 +1,7 @@
 {
-  "name": "estruturador-prompts-v9-9-9",
-  "version": "9.9.9",
-  "description": "Estruturador de Prompts v9.9.9 + Tradutor Duplo (Gemini + Fallback Gratuito) + Exportação JSON em Inglês + Controle Remoto Colab Juggernaut XL v9",
+  "name": "estruturador-prompts-v10-1",
+  "version": "10.1",
+  "description": "Estruturador de Prompts v10.1 + Tradutor Duplo (Gemini + Fallback Gratuito) + Exportação JSON em Inglês + Controle Remoto Colab Juggernaut XL v9",
   "main": "www/index.html",
   "scripts": {
     "build": "echo 'Static web app ready in www/'"

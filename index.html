@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Estruturador de Prompts v9.9.9 • Quadrinhos, Tradutor & Colab</title>
+  <title>Estruturador de Prompts v10.1 • Quadrinhos, Tradutor & Colab</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#162238" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
   <style>
     :root {
       --bg-base: #162238;
@@ -254,7 +256,7 @@
 <body>
   <div class="container">
     <header>
-      <h1>🎨 Estruturador de Prompts v9.9.9</h1>
+      <h1>🎨 Estruturador de Prompts v10.1</h1>
       <div class="subtitle">Estúdio de Quadrinhos • Tradutor Duplo (Gemini + Fallback), JSON em Inglês & Colab</div>
     </header>
 
@@ -649,7 +651,11 @@
 
         <div id="balloonList" class="balloon-list"></div>
 
-        <button type="button" class="btn-success" style="margin-top: 14px;" onclick="exportBalloonImage()">⬇️ Baixar Quadro Atual (PNG)</button>
+        <div class="actions-row-3" style="margin-top: 14px;">
+          <button type="button" class="btn-success" onclick="exportBalloonImage()">⬇️ Baixar PNG</button>
+          <button type="button" class="btn-secondary" onclick="shareCurrentBalloonImage()">📤 Compartilhar</button>
+          <button type="button" class="btn-translate" onclick="saveCurrentBalloonToDrive()">☁️ Salvar Drive</button>
+        </div>
       </div>
 
       <!-- NOVO: MONTAR E SALVAR HISTÓRIA (A4 & ROLAGEM DE CELULAR) -->
@@ -705,6 +711,15 @@
           <button type="button" class="btn-success" onclick="exportStoryMobile('pdf')">📑 Salvar Rolagem (PDF)</button>
         </div>
 
+        <div style="margin-top: 12px; font-size: 0.82rem; font-weight: 700; color: var(--accent);">☁️ Google Drive & Compartilhamento Nativo (Android)</div>
+        <div class="actions-row">
+          <button type="button" class="btn-translate" onclick="saveStoryToDrive('a4')">☁️ A4 → Drive (Quadrinhos)</button>
+          <button type="button" class="btn-translate" onclick="saveStoryToDrive('mobile')">☁️ Rolagem → Drive</button>
+        </div>
+        <div class="actions-row">
+          <button type="button" class="btn-secondary" onclick="shareStoryNative('a4')">📤 Compartilhar A4</button>
+          <button type="button" class="btn-secondary" onclick="shareStoryNative('mobile')">📤 Compartilhar Rolagem</button>
+        </div>
         <div id="storyStatus" class="status" style="display:none;"></div>
       </div>
     </div>
@@ -1375,7 +1390,7 @@
         const blob = new Blob([JSON.stringify(englishLib, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "biblioteca_estruturador_v9_9_9_en.json";
+        a.download = "biblioteca_estruturador_v10_1_en.json";
         a.click();
         st.className = "status ok";
         st.textContent = `✅ JSON exportado em inglês (${lastEngine})!`;
@@ -2078,6 +2093,170 @@
       if (!b) return;
       b.tail = document.getElementById("bTail").value;
       drawBaloesScene();
+    }
+
+
+    // ==================== COMPARTILHAMENTO NATIVO & SALVAR NO DRIVE (v10.1) ====================
+    async function dataUrlToFile(dataUrl, filename, mimeType) {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      return new File([blob], filename, { type: mimeType || blob.type || "image/png" });
+    }
+
+    async function shareDataUrlNative(dataUrl, filename, titleText) {
+      try {
+        const mime = filename.endsWith(".pdf") ? "application/pdf" : "image/png";
+        const file = await dataUrlToFile(dataUrl, filename, mime);
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: titleText || filename,
+            text: "Quadrinho criado no Estruturador de Prompts v10.1"
+          });
+          getStoryStatus(`✅ Compartilhado: ${filename}`, "ok");
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          getStoryStatus("Compartilhamento cancelado.", "warn");
+          return false;
+        }
+        console.warn("navigator.share falhou:", err);
+      }
+      downloadDataUrl(dataUrl, filename);
+      getStoryStatus(`ℹ️ Compartilhamento nativo indisponível; tentativa de download direto realizada (${filename}).`, "warn");
+      return false;
+    }
+
+    async function uploadComicToDriveViaColab(dataUrl, filename) {
+      const url = getCleanUrl();
+      if (!url) {
+        getStoryStatus("❌ Configure o link do Túnel Cloudflare na aba 🚀 Colab primeiro.", "err");
+        return;
+      }
+      getStoryStatus(`⏳ Enviando ${filename} para Estruturador_Outputs/Quadrinhos no Drive...`, "");
+      try {
+        const res = await fetch(`${url}/save_comic`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image_base64: dataUrl,
+            filename,
+            subfolder: "Quadrinhos"
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        getStoryStatus(`✅ Salvo no Drive: ${data.path || "Estruturador_Outputs/Quadrinhos/" + filename}`, "ok");
+      } catch (err) {
+        getStoryStatus(`❌ Falha ao enviar para o Drive (${err.message}). Verifique se o Colab está ativo com o endpoint /save_comic.`, "err");
+      }
+    }
+
+    async function shareCurrentBalloonImage() {
+      const prevSel = selectedBalloonId;
+      selectedBalloonId = null;
+      drawBaloesScene();
+      const dataUrl = bCanvas.toDataURL("image/png");
+      selectedBalloonId = prevSel;
+      drawBaloesScene();
+      await shareDataUrlNative(dataUrl, `quadrinho_baloes_${Date.now()}.png`, "Quadro de Quadrinho");
+    }
+
+    async function saveCurrentBalloonToDrive() {
+      const prevSel = selectedBalloonId;
+      selectedBalloonId = null;
+      drawBaloesScene();
+      const dataUrl = bCanvas.toDataURL("image/png");
+      selectedBalloonId = prevSel;
+      drawBaloesScene();
+      await uploadComicToDriveViaColab(dataUrl, `quadrinho_baloes_${Date.now()}.png`);
+    }
+
+    async function renderStoryCanvasDataUrl(mode) {
+      const panels = getActivePanelsOrCurrent();
+      const title = (document.getElementById("storyTitle").value || "").trim();
+      const bg = document.getElementById("storyBg").value || (mode === "a4" ? "#ffffff" : "#0f172a");
+      const textColor = bg === "#0f172a" ? "#f8fafc" : "#0f172a";
+      const gap = Number(document.getElementById("storyGap").value) || 24;
+      const imgs = await Promise.all(panels.map(p => loadHtmlImage(p.dataUrl)));
+
+      if (mode === "a4") {
+        const cols = Number(document.getElementById("a4Cols").value) || 2;
+        const A4_W = 1240, A4_H = 1754, margin = 56;
+        const usableW = A4_W - margin * 2;
+        const cellW = (usableW - gap * (cols - 1)) / cols;
+        const cellH = Math.round(cellW * (cols === 1 ? 0.68 : 0.72));
+        const titleH = title ? 90 : 0;
+        const c = document.createElement("canvas");
+        c.width = A4_W; c.height = A4_H;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, A4_W, A4_H);
+        let curY = margin;
+        if (title) {
+          ctx.fillStyle = textColor;
+          ctx.font = "bold 44px system-ui, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(title, A4_W / 2, margin + 32);
+          curY += titleH;
+        }
+        const maxRows = Math.max(1, Math.floor((A4_H - margin * 2 - titleH + gap) / (cellH + gap)));
+        let idx = 0;
+        for (let r = 0; r < maxRows && idx < imgs.length; r++) {
+          for (let col = 0; col < cols && idx < imgs.length; col++) {
+            const img = imgs[idx++];
+            const x = margin + col * (cellW + gap);
+            const y = curY + r * (cellH + gap);
+            const scale = Math.min(cellW / img.width, cellH / img.height);
+            const dw = img.width * scale, dh = img.height * scale;
+            const dx = x + (cellW - dw) / 2, dy = y + (cellH - dh) / 2;
+            ctx.fillStyle = bg === "#0f172a" ? "#1e293b" : "#f1f5f9";
+            ctx.fillRect(dx, dy, dw, dh);
+            ctx.drawImage(img, dx, dy, dw, dh);
+            ctx.strokeStyle = bg === "#0f172a" ? "#475569" : "#0f172a";
+            ctx.lineWidth = 4; ctx.strokeRect(dx, dy, dw, dh);
+          }
+        }
+        return { dataUrl: c.toDataURL("image/png"), filename: `historia_A4_${Date.now()}.png` };
+      } else {
+        const MOB_W = 1080, pad = 28;
+        const usableW = MOB_W - pad * 2;
+        const titleH = title ? 100 : 0;
+        const scaledHeights = imgs.map(img => Math.round((usableW / img.width) * img.height));
+        const totalH = pad + titleH + scaledHeights.reduce((a, b) => a + b, 0) + gap * Math.max(0, imgs.length - 1) + pad;
+        const c = document.createElement("canvas");
+        c.width = MOB_W; c.height = totalH;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, MOB_W, totalH);
+        let curY = pad;
+        if (title) {
+          ctx.fillStyle = textColor;
+          ctx.font = "bold 46px system-ui, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(title, MOB_W / 2, pad + 40);
+          curY += titleH;
+        }
+        imgs.forEach((img, idx) => {
+          const h = scaledHeights[idx];
+          ctx.drawImage(img, pad, curY, usableW, h);
+          ctx.strokeStyle = bg === "#0f172a" ? "#475569" : "#0f172a";
+          ctx.lineWidth = 4; ctx.strokeRect(pad, curY, usableW, h);
+          curY += h + gap;
+        });
+        return { dataUrl: c.toDataURL("image/png"), filename: `historia_rolagem_celular_${Date.now()}.png` };
+      }
+    }
+
+    async function shareStoryNative(mode) {
+      getStoryStatus("⏳ Preparando imagem para compartilhamento...", "");
+      const { dataUrl, filename } = await renderStoryCanvasDataUrl(mode);
+      await shareDataUrlNative(dataUrl, filename, mode === "a4" ? "História A4" : "História Rolagem");
+    }
+
+    async function saveStoryToDrive(mode) {
+      getStoryStatus("⏳ Preparando imagem para enviar ao Drive...", "");
+      const { dataUrl, filename } = await renderStoryCanvasDataUrl(mode);
+      await uploadComicToDriveViaColab(dataUrl, filename);
     }
 
     window.addEventListener("DOMContentLoaded", () => {
